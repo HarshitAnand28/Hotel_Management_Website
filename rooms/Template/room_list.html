@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Available Rooms | GrandStay{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h2>Explore Our Rooms</h2>
+        <p>Find a room that suits your needs.</p>
+    </div>
+    <form method="GET" class="filter-box mb-5">
+        <div class="row g-3">
+            <div class="col-lg-4">
+                <input type="text" name="search" class="form-control" placeholder="Search rooms..." value="{{ search }}">
+            </div>
+            <div class="col-lg-3">
+                <select name="room_type" class="form-select">
+                    <option value="">All Room Types</option>
+                    {% for value, label in room_types %}
+                    <option value="{{ value }}"
+                        {% if selected_type == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <input type="number" name="capacity" class="form-control" placeholder="Minimum guests" min="1" value="{{ capacity }}">
+            </div>
+            <div class="col-lg-2">
+                <button class="btn btn-primary w-100">
+                    Search
+                </button>
+            </div>
+        </div>
+    </form>
+    <div class="row g-4">
+        {% for room in rooms %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card room-card h-100">
+                {% if room.image %}
+                <img src="{{ room.image.url }}" class="card-img-top" alt="{{ room.room_name }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5>{{ room.room_name }}</h5>
+                    <span class="badge bg-success">
+                        {{ room.room_type }}
+                    </span>
+                    <p class="mt-3">
+                        Guests: {{ room.guest_capacity }}
+                    </p>
+                    <h5 class="text-primary">
+                        ₹{{ room.price_per_night }} / night
+                    </h5>
+                    <a href="{% url 'room_details' room.id %}" class="btn btn-dark">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center">
+            <h4>No matching rooms found.</h4>
+            <a href="{% url 'room_list' %}" class="btn btn-outline-primary mt-2">Clear Filters</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?search={{ search|urlencode }}&room_type={{ selected_type|urlencode }}&capacity={{ capacity|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+            <li class="page-item active">
+                <span class="page-link">
+                    {{ page_obj.number }}
+                </span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?search={{ search|urlencode }}&room_type={{ selected_type|urlencode }}&capacity={{ capacity|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
